@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Project Learners admin</title>
+<link rel="icon" href="../images/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: top bar with Save; section rail, editor, and the real site beside it. One column with bottom tabs on phones. */
+:root{--bg:#f5f4f1;--card:#fff;--ink:#1d2125;--mute:#676b72;--line:#e4e1da;--maroon:#6d2030;--maroon2:#57192a;--tint:#f6ecee;--gold:#e6c374;--desk:#1e2a30;--ok:#1d6b45;--bad:#a3231f;
+--head:"Alegreya SC",Georgia,serif;--ui:"Source Sans 3",system-ui,sans-serif;--out:cubic-bezier(.23,1,.32,1);color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui);-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--maroon);outline-offset:2px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700;white-space:nowrap;text-decoration:none;color:inherit;transition:transform .14s var(--out),background-color .15s,border-color .15s}
+.btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.link{background:none;border:0;padding:4px 0;color:var(--maroon);font-weight:700;font-size:14px}
+@media (hover:hover) and (pointer:fine){.btn:not(:disabled):hover{border-color:#bdb7aa}.btn.primary:not(:disabled):hover{background:var(--maroon2);border-color:var(--maroon2)}.link:hover{text-decoration:underline}}
+input,select,textarea{width:100%;font-size:16px;background:var(--card);border:1px solid #d5d1c8;border-radius:8px;padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--maroon);box-shadow:0 0 0 3px #6d203024}
+textarea{display:block;resize:none;overflow:hidden;min-height:44px;line-height:1.4}
+label.l{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.mark{width:36px;height:36px;flex:none;border-radius:50%;background:#f8f5ec;padding:4px;object-fit:contain}
+
+/* sign in */
+#login{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+.cover{background:radial-gradient(circle at 50% 40%,#83293c,var(--maroon2));color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center}
+.cover span{width:148px;height:148px;border-radius:50%;background:#f8f5ec;padding:22px;box-shadow:0 0 0 6px #ffffff14,0 0 0 7px var(--gold)}
+.cover img{width:100%;height:100%;object-fit:contain}
+.cover h1{font-size:34px}
+.sign{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.sign form{width:100%;max-width:360px;display:grid;gap:14px}
+.sign h2{font-size:26px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+#loginmsg{color:var(--bad);font-weight:600;margin:0;min-height:1.4em}
+
+/* editor */
+#app{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:190px minmax(340px,1fr) minmax(380px,46%)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+header b{font:800 19px var(--head);color:var(--maroon);white-space:nowrap}
+#status{margin-left:auto;font-size:14px;color:var(--mute);text-align:right;line-height:1.25}
+#status.bad{color:var(--bad);font-weight:600}
+#status.ok{color:var(--ok);font-weight:600}
+nav{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--line);background:var(--card)}
+nav button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:9px 12px;font-weight:600;color:var(--mute);text-align:left}
+nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current]{background:var(--tint);color:var(--maroon)}
+@media (hover:hover) and (pointer:fine){nav button:not([aria-current]):hover{background:var(--bg);color:var(--ink)}}
+#tabPreview{display:none}
+main{overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+main section{max-width:620px;margin:0 auto;animation:in .25s var(--out)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+main h2{font-size:26px;margin-bottom:4px}
+section>.hint{margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+
+/* logo and pictures */
+.drop{position:relative;display:grid;place-items:center;border-radius:8px;overflow:hidden;background:var(--bg);border:1px dashed #bdb7aa;transition:border-color .15s,background-color .15s}
+.drop.over{border-color:var(--maroon);background:var(--tint)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+.drop:focus-within{outline:2px solid var(--maroon);outline-offset:2px}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop .empty{color:var(--mute);font-size:14px;text-align:center;padding:12px}
+.drop .empty b{display:block;color:var(--maroon);font-size:15px}
+#logoBox{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+#logoBox .drop{width:150px;height:150px;flex:none;border-radius:50%;background:#f8f5ec}
+#logoBox .drop img{object-fit:contain;padding:18px}
+#logoBox>div:last-child{flex:1;min-width:180px}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+#pics .card{padding:10px}
+#pics .drop{aspect-ratio:4/3}
+#pics h3{font:700 15px var(--ui);margin:10px 2px 0}
+#pics .hint{margin:0 2px;min-height:2.9em}
+.row{display:flex;gap:16px;align-items:center}
+
+/* WhatsApp */
+.phonein{display:flex;align-items:center;gap:8px}
+.phonein span{font-size:20px;font-weight:700;color:var(--mute)}
+#waNote{font-weight:600}
+#waNote.bad{color:var(--bad)}
+#waNote.ok{color:var(--ok)}
+
+/* text */
+.picker{display:flex;gap:8px;margin-bottom:16px}
+.picker .btn{padding:0 14px}
+.field{margin-bottom:16px}
+.field .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.field .link{padding:0;margin-bottom:6px}
+.field.edited textarea{border-color:#c49a3a;background:#fffbf0}
+.table{overflow-x:auto;margin-bottom:16px;padding-bottom:2px}
+.table table{width:100%;border-collapse:separate;border-spacing:4px;margin:-4px}
+.table td{vertical-align:top;min-width:96px}
+.table textarea{font-size:16px;padding:7px 8px}
+.table tr:first-child textarea{font-weight:700}
+
+/* preview */
+aside{background:radial-gradient(ellipse at 50% 45%,#3a4b50,var(--desk));display:flex;flex-direction:column;min-height:0;min-width:0}
+.tools{display:flex;justify-content:center;gap:4px;padding:10px}
+.tools button{background:none;border:1px solid #ffffff33;color:#e9ece9;border-radius:99px;padding:4px 16px;font-weight:600;font-size:14px}
+.tools button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b1608}
+#screen{flex:1;min-height:0;position:relative;overflow:hidden}
+#screen iframe{position:absolute;left:50%;top:50%;border:0;background:var(--desk);border-radius:14px;box-shadow:0 18px 50px #0008;transform-origin:center;transition:opacity .25s}
+#screen iframe.next{opacity:0;pointer-events:none}
+
+@media (max-width:1000px){
+  #login{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .cover{padding:28px}.cover span{width:104px;height:104px;padding:15px}.cover h1{font-size:26px}
+  .sign{align-items:flex-start}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  header{padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
+  header b,header #discard{display:none}
+  header .btn{min-height:44px}
+  #status{margin:0 auto 0 0;text-align:left}
+  nav{order:3;flex-direction:row;justify-content:space-around;gap:0;border:0;border-top:1px solid var(--line);padding:4px 4px max(4px,env(safe-area-inset-bottom))}
+  nav button{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:12px}
+  #tabPreview{display:flex}
+  main{padding:20px 16px 32px}
+  aside{display:none}
+  #app.previewing main{display:none}
+  #app.previewing aside{display:flex}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="cover"><span><img src="../images/logo.png" alt=""></span><h1>Project Learners</h1><p>Website editor</p></div>
+  <div class="sign">
+    <form id="signin">
+      <h2>Sign in</h2>
+      <div><label class="l" for="owner">GitHub username</label><input id="owner" required autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div class="two">
+        <div><label class="l" for="repo">Repository</label><input id="repo" required autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+        <div><label class="l" for="branch">Branch</label><input id="branch" value="main" required autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      </div>
+      <div><label class="l" for="token">Access token</label><input id="token" type="password" required autocomplete="off">
+        <p class="hint">A fine-grained token for this repository, with Contents set to Read and write. It is kept only while this tab is open.</p></div>
+      <button class="btn primary">Open editor</button>
+      <p id="loginmsg" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <img class="mark" id="headLogo" alt=""><b>Project Learners</b>
+    <span id="status" role="status"></span>
+    <button class="btn" id="discard">Discard</button>
+    <button class="btn primary" id="save">Save</button>
+  </header>
+  <nav aria-label="Sections">
+    <button data-s="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l1.5 3.2 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5L7 10.600l3.5-.4z"/></svg>Logo</button>
+    <button data-s="wa"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.700z"/></svg>WhatsApp</button>
+    <button data-s="pictures"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>Pictures</button>
+    <button data-s="text"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Text</button>
+    <button data-s="preview" id="tabPreview"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.500 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/></svg>Preview</button>
+  </nav>
+  <main>
+    <section id="s-logo"><h2>Logo</h2><p class="hint">Shown on the front cover and in the top-left corner.</p>
+      <div class="card" id="logoBox"></div></section>
+    <section id="s-wa" hidden><h2>WhatsApp</h2><p class="hint">Where parents land when they press "Chat on WhatsApp".</p>
+      <div class="card"><label class="l" for="wa">Number with country code</label>
+        <div class="phonein"><span aria-hidden="true">+</span><input id="wa" inputmode="numeric" autocomplete="off" placeholder="8801XXXXXXXXX"></div>
+        <p class="hint" id="waNote"></p>
+        <a class="btn" id="waTest" target="_blank" rel="noopener" style="margin-top:12px">Open this chat to check it</a></div></section>
+    <section id="s-pictures" hidden><h2>Pictures</h2><p class="hint">Tap a box or drop a photo on it. Large photos are made smaller for you.</p>
+      <div id="pics"></div></section>
+    <section id="s-text" hidden><h2>Text</h2><p class="hint">Choose a page. The preview turns to it.</p>
+      <div class="picker"><button class="btn" id="pgPrev" aria-label="Previous page">Back</button><select id="pg" aria-label="Page"></select><button class="btn" id="pgNext" aria-label="Next page">Next</button></div>
+      <div class="card" id="fields"></div></section>
+  </main>
+  <aside aria-label="Website preview">
+    <div class="tools"><button data-v="phone">Phone</button><button data-v="desktop">Computer</button></div>
+    <div id="screen"></div>
+  </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEMO=!!window.PL_DEMO;                 // a look-around copy with no GitHub behind it
+const SITE=window.PL_SITE||'../';            // the website itself
+const BASE=window.PL_BASE??'../';            // where its images folder is
+let cfg, content, saved, defaults={}, pages=[], pictureSlots=[], uploads={}, sent=new Set(), busy=false;
+let section='logo', page=3, previewPage=0, view=matchMedia('(max-width:1000px)').matches?'phone':'desktop';
+const phoneUI=matchMedia('(max-width:1000px)');
+try{const m=JSON.parse(localStorage.getItem('pl-repo')||'{}');for(const k of ['owner','repo','branch'])if(m[k])$(k).value=m[k]}catch(e){}
+
+async function api(path,opts={},raw){
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`,{...opts,cache:'no-store',
+    headers:{Authorization:`Bearer ${cfg.token}`,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+  if(!r.ok){const e=new Error({401:'GitHub did not accept the token.',403:'The token is not allowed to do this. Check that Contents is set to Read and write.',404:'Not found. Check the username, repository, branch and token access.',409:'The repository is empty. Upload the website files first.',422:'The repository changed while saving. Press Save again.'}[r.status]||`GitHub error ${r.status}.`);e.status=r.status;throw e}
+  return raw?r.text():r.json();
+}
+const file=path=>api(`/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`,{},true);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const src=p=>!p?'':uploads[p]||(p.startsWith('data:')?p:BASE+p);
+const logoPath=()=>content.logo||'images/logo.png';
+
+function changes(){
+  let n=0; if((content.whatsapp||'')!==(saved.whatsapp||''))n++; if((content.logo||'')!==(saved.logo||''))n++;
+  for(const g of ['text','images'])for(const k of new Set([...Object.keys(content[g]),...Object.keys(saved[g])]))if(content[g][k]!==saved[g][k])n++;
+  return n;
+}
+function say(msg,kind){$('status').textContent=msg;$('status').className=kind||''}
+function refresh(){
+  const n=changes();
+  say(n?`${n} unsaved ${n===1?'change':'changes'}`:'Everything saved');
+  $('save').disabled=!n||busy;$('discard').disabled=!n||busy;
+}
+function changed(){refresh();preview(700)}
+addEventListener('beforeunload',e=>{if(!DEMO&&content&&changes())e.preventDefault()});
+
+async function start(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  pages=[...doc.getElementById('tpl').content.querySelectorAll('.page')];
+  content.text||={};content.images||={};saved=clone(content);
+  const names=pages.map((p,i)=>{
+    const h=p.querySelector('h1,h2');
+    return i===0?'Front cover':i===1?'Inside cover':i===pages.length-1?'Back cover':`Page ${i}: ${h?textOf(h).replace('\n',' '):''}`;
+  });
+  pictureSlots=[];
+  pages.forEach((p,i)=>{
+    p.querySelectorAll('[data-k]:not([data-img])').forEach(el=>defaults[el.dataset.k]=textOf(el));
+    p.querySelectorAll('[data-img]').forEach(el=>pictureSlots.push({key:el.dataset.img,page:i,name:names[i].replace(/^Page \d+: /,''),note:el.textContent.replace(/^Space for (a |an )?/i,'').replace(/^./,c=>c.toUpperCase())}));
+  });
+  $('pg').replaceChildren(...names.map((n,i)=>new Option(n,i)));
+  $('login').hidden=true;$('app').hidden=false;
+  draw();show(section);
+}
+function draw(){
+  $('headLogo').src=src(logoPath());
+  $('wa').value=content.whatsapp||'';checkNumber();
+  drawLogo();drawPictures();drawFields();refresh();
+}
+
+$('signin').onsubmit=async e=>{
+  e.preventDefault();
+  cfg={owner:$('owner').value.trim(),repo:$('repo').value.trim(),branch:$('branch').value.trim(),token:$('token').value.trim()};
+  $('loginmsg').textContent='';
+  const b=e.target.querySelector('button');b.disabled=true;b.textContent='Opening…';
+  try{
+    const html=await file('index.html');
+    try{content=JSON.parse(await file('content.json'))}catch(err){if(err.status!==404)throw err;content={}}
+    try{localStorage.setItem('pl-repo',JSON.stringify({owner:cfg.owner,repo:cfg.repo,branch:cfg.branch}))}catch(err){}
+    $('token').value='';await start(html);
+  }catch(err){$('loginmsg').textContent=err.message}
+  b.disabled=false;b.textContent='Open editor';
+};
+
+// read the text of an element the way it appears, with <br> as a new line
+function textOf(el){return [...el.childNodes].map(n=>n.nodeName==='BR'?'\n':n.textContent).join('')}
+
+/* sections */
+const pageFor={logo:()=>0,wa:()=>13,pictures:()=>previewPage,text:()=>page};
+function show(s){
+  section=s;
+  $('app').classList.toggle('previewing',s==='preview');
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.s===s?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(s!=='preview'){
+    document.querySelectorAll('main section').forEach(el=>el.hidden=el.id!=='s-'+s);
+    document.querySelector('main').scrollTop=0;
+    if(s==='pictures')previewPage=pictureSlots[0]?.page??3; else previewPage=pageFor[s]();
+    if(s==='text')grow();
+  }
+  preview(0);
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)};
+
+/* a box that takes a tap or a dropped photo */
+function dropBox(key,label,path,emptyText){
+  const box=document.createElement('div');box.className='drop';
+  if(path){const i=new Image();i.src=src(path);i.alt='';box.append(i)}
+  else{const s=document.createElement('span');s.className='empty';s.innerHTML='<b>Add photo</b>';s.append(emptyText);box.append(s)}
+  const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label',label);
+  input.onchange=()=>take(key,input.files[0]);
+  box.append(input);
+  box.ondragover=e=>{e.preventDefault();box.classList.add('over')};
+  box.ondragleave=()=>box.classList.remove('over');
+  box.ondrop=e=>{e.preventDefault();box.classList.remove('over');take(key,e.dataTransfer.files[0])};
+  return box;
+}
+async function take(key,f){
+  if(!f)return;
+  try{
+    const png=key==='logo', max=png?500:1400, bmp=await createImageBitmap(f), s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const path=`images/${key}-${Date.now()}.${png?'png':'jpg'}`; // a new name, so browsers never show the old picture
+    uploads[path]=c.toDataURL(png?'image/png':'image/jpeg',.85);
+    if(key==='logo')content.logo=path;else{content.images[key]=path;previewPage=pictureSlots.find(p=>p.key===key).page}
+    draw();changed();
+  }catch(err){say('That file could not be read as a picture.','bad')}
+}
+function linkButton(text,fn){const b=document.createElement('button');b.type='button';b.className='link';b.textContent=text;b.onclick=fn;return b}
+function drawLogo(){
+  const info=document.createElement('div');
+  info.innerHTML='<b>Tap the circle to change it</b><p class="hint">A PNG with a clear background looks best.</p>';
+  if(content.logo)info.append(linkButton('Use the original logo',()=>{delete content.logo;draw();changed()}));
+  $('logoBox').replaceChildren(dropBox('logo','Change logo',logoPath()),info);
+}
+function drawPictures(){
+  $('pics').replaceChildren(...pictureSlots.map(p=>{
+    const card=document.createElement('div');card.className='card';
+    const h=document.createElement('h3');h.textContent=p.name;
+    const note=document.createElement('p');note.className='hint';note.textContent=p.note;
+    const row=document.createElement('div');row.className='row';
+    row.append(linkButton('Show in preview',()=>{previewPage=p.page;phoneUI.matches?show('preview'):preview(0)}));
+    if(content.images[p.key])row.append(linkButton('Remove',()=>{delete content.images[p.key];draw();changed()}));
+    card.append(dropBox(p.key,`Photo for ${p.name}: ${p.note}`,content.images[p.key],p.note),h,note,row);
+    return card;
+  }));
+}
+
+/* WhatsApp */
+function checkNumber(){
+  const v=content.whatsapp||'', note=$('waNote');
+  const bad=v&&(v.startsWith('0')||v.length<8||v.length>15);
+  note.className='hint '+(!v?'':bad?'bad':'ok');
+  note.textContent=!v?'For Bangladesh, start with 880 and leave out the first 0.':v.startsWith('0')?'Start with the country code, such as 880, instead of 0.':bad?'That does not look like a full number.':'The format looks right.';
+  $('waTest').hidden=!v||bad;$('waTest').href='https://wa.me/'+v;
+  return !bad;
+}
+$('wa').oninput=()=>{const v=$('wa').value.replace(/\D/g,'');$('wa').value=v;v?content.whatsapp=v:delete content.whatsapp;checkNumber();changed()};
+
+/* text */
+const kind=el=>el.matches('h1,h2')?'Heading':el.matches('h3')?'Subheading':el.matches('dt')?'Item title':el.matches('dd')?'Item description':el.matches('button,a')?'Button':el.matches('.msg')?'Message parents copy':el.matches('.sample')?'Small note':'Paragraph';
+function box(el,label){
+  const k=el.dataset.k, t=document.createElement('textarea');
+  t.rows=1;t.value=content.text[k]??defaults[k];t.setAttribute('aria-label',label);
+  t.oninput=()=>{t.value===defaults[k]?delete content.text[k]:content.text[k]=t.value;fit(t);t.closest('.field')?.mark();changed()};
+  return t;
+}
+function field(el){
+  const k=el.dataset.k, f=document.createElement('div');f.className='field';
+  const top=document.createElement('div');top.className='top';
+  const l=document.createElement('label');l.className='l';l.textContent=kind(el);l.htmlFor='f-'+k;
+  const t=box(el,kind(el));t.id='f-'+k;
+  const undo=linkButton('Restore original',()=>{delete content.text[k];t.value=defaults[k];fit(t);f.mark();changed()});
+  f.mark=()=>{const e=k in content.text;f.classList.toggle('edited',e);undo.hidden=!e};
+  top.append(l,undo);f.append(top,t);f.mark();return f;
+}
+function drawFields(){
+  $('pg').value=page;$('pgPrev').disabled=page===0;$('pgNext').disabled=page===pages.length-1;
+  const out=[], done=new Set();
+  pages[page].querySelectorAll('table,[data-k]:not([data-img])').forEach(el=>{
+    if(el.tagName==='TABLE'){
+      const wrap=document.createElement('div');wrap.className='table';
+      const table=document.createElement('table');
+      el.querySelectorAll('tr').forEach(tr=>{const r=table.insertRow();[...tr.children].forEach((c,i)=>{const td=r.insertCell();if(c.dataset.k){done.add(c);td.append(box(c,`Table cell, column ${i+1}`))}})});
+      const l=document.createElement('span');l.className='l';l.textContent='Table';l.style.cssText='display:block;font-weight:600;font-size:14px;margin-bottom:6px';
+      wrap.append(table);out.push(l,wrap);
+    }else if(!done.has(el))out.push(field(el));
+  });
+  $('fields').replaceChildren(...out);grow();
+}
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+function grow(){requestAnimationFrame(()=>$('fields').querySelectorAll('textarea').forEach(fit))}
+function turnTo(n){page=Math.max(0,Math.min(pages.length-1,n));previewPage=page;drawFields();preview(0)}
+$('pg').onchange=()=>turnTo(+$('pg').value);
+$('pgPrev').onclick=()=>turnTo(page-1);
+$('pgNext').onclick=()=>turnTo(page+1);
+
+/* preview: the real website in a frame, given the unsaved changes */
+const SIZE={phone:[390,760],desktop:[1180,720]};
+let timer, frame=null, pending=null;
+function visible(){return $('screen').clientWidth>0}
+function scale(el){
+  const [w,h]=SIZE[view], s=Math.min(1,($('screen').clientWidth-24)/w,($('screen').clientHeight-24)/h);
+  el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`translate(-50%,-50%) scale(${s})`;
+  el.style.margin='0';
+}
+function preview(wait){
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    document.querySelectorAll('.tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+    if(!visible())return;
+    pending?.remove();
+    const f=document.createElement('iframe');f.name='pl-preview';f.title='Website preview';f.className=frame?'next':'';
+    scale(f);f.src=SITE+(previewPage?'#p'+previewPage:'');
+    pending=f;$('screen').append(f);
+    f.onload=()=>setTimeout(()=>{if(pending!==f)return;f.classList.remove('next');frame?.remove();frame=f;pending=null},900);
+  },wait);
+}
+// the preview asks for the draft when it has loaded
+addEventListener('message',e=>{
+  if(e.data!=='pl-ready'||![frame,pending].some(f=>f&&f.contentWindow===e.source))return;
+  const draft=clone(content);
+  if(draft.logo)draft.logo=src(draft.logo);
+  for(const k in draft.images)draft.images[k]=src(draft.images[k]);
+  e.source.postMessage({plDraft:draft},'*');
+});
+document.querySelector('.tools').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;frame?.remove();pending?.remove();frame=pending=null;preview(0)}};
+addEventListener('resize',()=>{[frame,pending].forEach(f=>f&&scale(f));if(!phoneUI.matches&&section==='preview')show('text');if(!frame&&!pending)preview(200)});
+
+$('discard').onclick=function(){
+  if(this.dataset.sure){content=clone(saved);delete this.dataset.sure;this.textContent='Discard';draw();preview(0);return}
+  this.dataset.sure=1;this.textContent='Discard all?';setTimeout(()=>{delete this.dataset.sure;this.textContent='Discard'},3000);
+};
+
+// one commit for everything, so Cloudflare redeploys once per Save
+$('save').onclick=async()=>{
+  if(!checkNumber()){show('wa');say('Fix the WhatsApp number first.','bad');return}
+  if(DEMO){say('Preview only: nothing is saved here.','ok');return}
+  busy=true;$('save').disabled=$('discard').disabled=true;say('Saving…');
+  const snapshot=clone(content);
+  const send=(path,body,method='POST')=>api(path,{method,body:JSON.stringify(body)});
+  try{
+    const ref=`heads/${cfg.branch.split('/').map(encodeURIComponent).join('/')}`;
+    const head=(await api(`/git/ref/${ref}`)).object.sha;
+    const base=(await api(`/git/commits/${head}`)).tree.sha;
+    const tree=[{path:'content.json',mode:'100644',type:'blob',content:JSON.stringify(snapshot,null,2)+'\n'}];
+    const used=[snapshot.logo,...Object.values(snapshot.images)].filter(p=>p&&uploads[p]&&!sent.has(p));
+    for(const path of used){
+      const blob=await send('/git/blobs',{content:uploads[path].split(',')[1],encoding:'base64'});
+      tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
+    }
+    const made=await send('/git/trees',{base_tree:base,tree});
+    const commit=await send('/git/commits',{message:'Update site content from the admin panel',tree:made.sha,parents:[head]});
+    await send(`/git/refs/${ref}`,{sha:commit.sha},'PATCH');
+    used.forEach(p=>sent.add(p));saved=snapshot;busy=false;refresh();
+    if(!changes())say('Saved. Live after Cloudflare redeploys.','ok');
+  }catch(err){busy=false;refresh();say(err.message,'bad')}
+};
+
+if(DEMO){content={};fetch(SITE).then(r=>r.text()).then(start).catch(()=>{$('loginmsg').textContent='The preview could not load. Refresh the page.'})}
+</script>
+</body>
+</html>
